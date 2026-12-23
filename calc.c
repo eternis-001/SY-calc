@@ -39,7 +39,6 @@ typedef union {
 
 typedef struct {
 
-  size_t position;
   long element;
   token_type_t type;
 
@@ -108,21 +107,7 @@ void assign_tok(token_t *tok, token_type_t type, char *str, int pos,
     tok[count->tok].element = str[pos];
     tok[count->tok].type = TOK_PAREN;
   }
-
-  tok[count->tok].position = 1 + count->tok;
   ++count->tok;
-}
-
-void tok_leftshift(token_t *tok, counter_t *count, int starting_point) {
-
-  for (size_t j = starting_point; j < count->tok; ++j) {
-    tok[j - 1] = tok[j];
-    tok[j] = NULL_TOKEN;
-    tok[j - 1].position--;
-  }
-
-  --count->tok;
-  --count->oprt;
 }
 
 void tokenizer(char *str, token_t *tok, counter_t *count) {
