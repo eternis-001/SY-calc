@@ -1,0 +1,19 @@
+This is a simple CLI calculator made in C using the shunting yard algorithm by making an RPN(reveresed polished notation) expression
+
+ I avoided usage of LLMS as this was a learning project
+
+Usage :
+
+```sh
+git clone https://github.com/eternis-001/SY-calc.git
+cd SY-calc
+make
+```
+
+Above is linux only
+
+After that simply do this in your terminal `./calc -CLI`
+
+The calculator supports unary values, PEMDAS, and most math operators outside of ^, %, and root operators, The calcualtions are actually done in a single function called do_math, which takes an string and returns the answer
+
+Which is a decision meant to help with my other studies
