@@ -8,15 +8,18 @@
 
 #define MAX 1024
 
+#define DEBUG 0
+
 // TODO: ADD POWERS (^) & ADD HEXADECIMAL COVERTORS(i like hex :P )
 
 typedef enum {
-
+  OP_EMPTY = 0,
   OP_ADD = '+',
   OP_SUB = '-',
   OP_MUL = '*',
   OP_DIV = '/',
-  OP_EMPTY = 0
+  OP_POW = '^',
+
 } op_t;
 
 typedef enum {
@@ -68,12 +71,30 @@ int isoperator(unsigned char ch) {
 
     return 0;
 }
+
+int op_prec(op_t operator) {
+
+  switch (operator) {
+
+  case '+':
+  case '-':
+    return 1;
+  case '*':
+  case '/':
+  case '^':
+    return 2;
+
+  default:
+    return 0;
+  }
+}
+
 void assign_tok(token_t *tok, token_type_t type, char *str, int pos,
-                counter_t *count, char **strend) {
+                counter_t *count, char **strend, int sign) {
 
   if (type == TOK_OPERAND) {
 
-    tok[count->tok].element = strtol(str + pos, strend, 10);
+    tok[count->tok].element = sign * strtol(str + pos, strend, 10);
     tok[count->tok].type = TOK_OPERAND;
     ++count->opr;
 
@@ -109,6 +130,8 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
   size_t STRlen[2] = {0};
   size_t skipCOUNT = 0;
 
+  int expected_sign = 1;
+
   char empty;
   char *strend = &empty;
   for (int i = 0; str[i] != '\0'; ++i) {
@@ -120,59 +143,23 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
       break;
 
     if (isparenthesis((unsigned char)str[i])) {
-      assign_tok(tok, TOK_PAREN, str, i, count, &strend);
-    }
+      assign_tok(tok, TOK_PAREN, str, i, count, &strend, expected_sign);
+    } else if (isoperator((unsigned char)str[i])) {
 
-    else if (isoperator((unsigned char)str[i])) {
-
-      assign_tok(tok, TOK_OPERATOR, str, i, count, &strend);
-
+      if (i == 0 || tok[count->tok - 1].type == TOK_OPERATOR)
+        expected_sign = -1;
+      else
+        assign_tok(tok, TOK_OPERATOR, str, i, count, &strend, expected_sign);
     } else if (isdigit((unsigned char)str[i])) {
 
-      assign_tok(tok, TOK_OPERAND, str, i, count, &strend);
+      assign_tok(tok, TOK_OPERAND, str, i, count, &strend, expected_sign);
+
+      expected_sign = 1;
 
       STRlen[1] = strlen(str + i);
       STRlen[0] = strlen(strend);
       skipCOUNT = STRlen[1] - STRlen[0] - 1;
       i += skipCOUNT;
-    }
-  }
-}
-
-int op_prec(op_t operator) {
-
-  switch (operator) {
-
-  case '+':
-  case '-':
-    return 1;
-  case '*':
-  case '/':
-    return 2;
-
-  default:
-    return 0;
-  }
-}
-
-void sign_fixer(token_t *tok, counter_t *count) {
-
-  if (tok->type == TOK_OPERATOR) {
-
-    tok[1].element *= -1;
-    tok_leftshift(tok, count, 1);
-  }
-
-  for (size_t i = 2; i <= count->tok; ++i) {
-
-    if (tok[i].type == TOK_OPERATOR && tok[i - 1].type == TOK_OPERATOR) {
-
-      if (tok[i].element == OP_SUB) {
-        tok[i + 1].element *= -1;
-        tok_leftshift(tok, count, i + 1);
-      } else if (tok[i].element == OP_ADD) {
-        tok_leftshift(tok, count, i + 1);
-      }
     }
   }
 }
@@ -220,23 +207,25 @@ int shunting_yard(token_t *tok, counter_t *count) {
     tok[i] = output_queue[i];
   }
 
+  if (DEBUG) {
+    for (int i = 0; i < j + 1; ++i) {
+      printf(tok[i].type == TOK_OPERAND ? "%i " : "%c ", (int)tok[i].element);
+    }
+    puts("");
+  }
   return j + 1;
 }
 
-// TODO: add ~ as negetive unary detectors, must also merge sign fixer into
-// tokenizer, after which i can merge shunting yard into tokenizer which would
+// TODO:
+//  after which i can merge shunting yard into tokenizer which would
 // hasten everything
 
 long Do_MATH(char *str) {
-
-  long answer = 0;
 
   counter_t count = {0};
   token_t tok[MAX / 2] = {0};
 
   tokenizer(str, tok, &count);
-
-  sign_fixer(tok, &count);
 
   count.tok = shunting_yard(tok, &count);
 
