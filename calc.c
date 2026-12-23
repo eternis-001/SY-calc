@@ -234,7 +234,7 @@ long Do_MATH(char *str) {
     return 0; //  TODO: change return to return a ptr to aboves text as  error
   }
 
-  long stack[1] = {0};
+  long stack[MAX / 2] = {0};
   size_t top = 0;
 
   long L_variable = 0, R_variable = 0;
