@@ -10,7 +10,7 @@ cd SY-calc
 make
 ```
 
-Above is linux only
+The make just makes a linux executable
 
 After that simply do this in your terminal `./calc -CLI`
 
