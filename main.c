@@ -51,7 +51,7 @@ typedef struct {
 
 } counter_t;
 
-token_t NULL_TOKEN = {0};
+token_t const NULL_TOKEN = {0};
 bool BRAKE = true;
 
 int isparenthesis(unsigned char ch) {
@@ -80,8 +80,10 @@ int op_prec(op_t operator) {
     return 1;
   case '*':
   case '/':
-  case '^':
     return 2;
+
+  case '^':
+    return 3;
 
   default:
     return 0;
@@ -110,6 +112,9 @@ void assign_tok(token_t *tok, token_type_t type, char *str, int pos,
   ++count->tok;
 }
 
+// ISSUE: single double
+// unaryies also are kinda broken such as --8
+
 void tokenizer(char *str, token_t *tok, counter_t *count) {
 
   size_t STRlen[2] = {0};
@@ -131,7 +136,8 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
       assign_tok(tok, TOK_PAREN, str, i, count, &strend, expected_sign);
     } else if (isoperator((unsigned char)str[i])) {
 
-      if (i == 0 || tok[count->tok - 1].type == TOK_OPERATOR)
+      if (i == 0 || (tok[count->tok - 1].type == TOK_OPERATOR ||
+                     tok[count->tok - 1].type == TOK_PAREN))
         switch (str[i]) {
 
         case OP_SUB:
@@ -214,9 +220,7 @@ int shunting_yard(token_t *tok, counter_t *count) {
   return j + 1;
 }
 
-// TODO:
-//  after which i can merge shunting yard into tokenizer which would
-// hasten everything
+// TODO: merge shunting yard into tokenizer
 
 long Do_MATH(char *str) {
 
