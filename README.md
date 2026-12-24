@@ -6,8 +6,8 @@ Usage :
 
 ```sh
 git clone https://github.com/eternis-001/SY-calc.git
-cd SY-calc
-make
+cd SY-calc/src
+make main
 ```
 
 The make just makes a linux executable
