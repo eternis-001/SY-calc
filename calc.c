@@ -132,7 +132,20 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
     } else if (isoperator((unsigned char)str[i])) {
 
       if (i == 0 || tok[count->tok - 1].type == TOK_OPERATOR)
-        expected_sign = -1;
+        switch (str[i]) {
+
+        case OP_SUB:
+          expected_sign = -1;
+          break;
+
+        case OP_ADD:
+          break;
+
+        default:
+          printf("Invalid unary value\n");
+          BRAKE = true;
+          break;
+        }
       else
         assign_tok(tok, TOK_OPERATOR, str, i, count, &strend, expected_sign);
     } else if (isdigit((unsigned char)str[i])) {
@@ -269,7 +282,6 @@ long Do_MATH(char *str) {
   return stack[0];
 }
 
-// TODO: Should reset global variables;
 // TODO: lower latency by making more global variables if they meet the criteria
 
 int main(int argc, char *argv[]) {
