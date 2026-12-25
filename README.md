@@ -8,7 +8,7 @@
 ```sh
 git clone https://github.com/eternis-001/SY-calc.git
 cd SY-calc
-make main
+make
 ```
 
 The make just makes a linux executable
