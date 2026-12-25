@@ -1,5 +1,7 @@
 This is a simple CLI calculator made in C using the shunting yard algorithm by making an RPN(reveresed polished notation) expression
 
+# The code is highly unsafe with bad error handling currently, DO NOT USE
+
 
 # Usage :
 
