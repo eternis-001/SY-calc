@@ -112,8 +112,7 @@ void assign_tok(token_t *tok, token_type_t type, char *str, int pos,
   ++count->tok;
 }
 
-// ISSUE: single double
-// unaryies also are kinda broken such as --8
+// ISSUE: single double unaryies also are kinda broken such as --8
 
 void tokenizer(char *str, token_t *tok, counter_t *count) {
 
@@ -136,17 +135,15 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
       assign_tok(tok, TOK_PAREN, str, i, count, &strend, expected_sign);
     } else if (isoperator((unsigned char)str[i])) {
 
-      if (i == 0 || (tok[count->tok - 1].type == TOK_OPERATOR ||
-                     tok[count->tok - 1].type == TOK_PAREN))
+      if (i == 0 || tok[count->tok - 1].type == TOK_OPERATOR ||
+          (tok[count->tok - 1].type == TOK_PAREN &&
+           tok[count->tok - 1].element != ')'))
         switch (str[i]) {
-
         case OP_SUB:
           expected_sign = -1;
           break;
-
         case OP_ADD:
           break;
-
         default:
           printf("Invalid unary value\n");
           BRAKE = true;
@@ -154,6 +151,7 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
         }
       else
         assign_tok(tok, TOK_OPERATOR, str, i, count, &strend, expected_sign);
+
     } else if (isdigit((unsigned char)str[i])) {
 
       assign_tok(tok, TOK_OPERAND, str, i, count, &strend, expected_sign);
@@ -220,21 +218,7 @@ int shunting_yard(token_t *tok, counter_t *count) {
   return j + 1;
 }
 
-// TODO: merge shunting yard into tokenizer
-
-long Do_MATH(char *str) {
-
-  counter_t count = {0};
-  token_t tok[MAX / 2] = {0};
-
-  tokenizer(str, tok, &count);
-
-  count.tok = shunting_yard(tok, &count);
-
-  if (count.tok == 0) {
-    printf("DO_MATH ERROR : No operators detected\n");
-    return 0; //  TODO: change return to return a ptr to aboves text as  error
-  }
+double RPN_solver(token_t *tok, counter_t count) {
 
   long stack[MAX / 2] = {0};
   size_t top = 0;
@@ -284,6 +268,25 @@ long Do_MATH(char *str) {
   }
 
   return stack[0];
+}
+
+// TODO: merge shunting yard into tokenizer
+
+long Do_MATH(char *str) {
+
+  counter_t count = {0};
+  token_t tok[MAX / 2] = {0};
+
+  tokenizer(str, tok, &count);
+
+  count.tok = shunting_yard(tok, &count);
+
+  if (count.tok == 0) {
+    printf("DO_MATH ERROR : No operators detected\n");
+    return 0; //  TODO: change return to return a ptr to aboves text as  error
+  }
+
+  return RPN_solver(tok, count);
 }
 
 // TODO: lower latency by making more global variables if they meet the criteria

@@ -1,5 +1,5 @@
-make	:	calc
-	cc main.c -W -Wall -Wextra -o calc -lm
+make	:	./src/main.c
+	cc ./src/main.c -W -Wall -Wextra -o calc -lm
 
 clean	:	calc
-	rm calc && clear
+	rm calc && echo "removed calc"
