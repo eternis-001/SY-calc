@@ -29,7 +29,7 @@ typedef union {
 
 typedef struct {
 
-  long element;
+  double NUM;
   char OP;
   token_type_t type;
 
@@ -55,10 +55,10 @@ void assign_char(token_t *tok, token_type_t type, char *str, size_t pos,
 void assign_num(int sign, token_t *tok, size_t *count, char *str, char **strend,
                 int pos);
 
-void tokenizer(char *str, token_t *tok, size_t *count);
+void tokenizer(char *str, token_t *tok, size_t *count, mathReturn_t *error);
 
-int shunting_yard(token_t *tok, size_t *count);
+int shunting_yard(token_t *tok, size_t *count, mathReturn_t *error);
 
-double RPN_solver(token_t *tok, size_t count);
+double RPN_solver(token_t *tok, size_t count, mathReturn_t *error);
 
 mathReturn_t Do_MATH(char *str, double *answer);

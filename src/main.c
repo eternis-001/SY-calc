@@ -6,7 +6,7 @@ int main() {
 
   system("clear");
 
-  char str[MAX] = {0};
+  char str[MAX * 2] = {0};
   double answer;
 
   printf("\t\tCLI calculator\n\n");
