@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdlib.h>
 #define MAX 1024
 
@@ -29,16 +30,18 @@ typedef union {
 typedef struct {
 
   long element;
+  char OP;
   token_type_t type;
 
 } token_t;
 
-typedef struct {
-  size_t tok;
-  size_t opr;
-  size_t oprt;
+typedef enum {
+  no_error = 0,
+  ERROR_DivByZero,
+  ERROR_BadParen,
+  ERROR_notokens
 
-} counter_t;
+} mathReturn_t;
 
 int isparenthesis(unsigned char ch);
 
@@ -46,13 +49,16 @@ int isoperator(unsigned char ch);
 
 int op_prec(op_t op);
 
-void assign_tok(token_t *tok, token_type_t type, char *str, int pos,
-                counter_t *count, char **strend, int sign);
+void assign_char(token_t *tok, token_type_t type, char *str, size_t pos,
+                 size_t *count);
 
-void tokenizer(char *str, token_t *tok, counter_t *count);
+void assign_num(int sign, token_t *tok, size_t *count, char *str, char **strend,
+                int pos);
 
-int shunting_yard(token_t *tok, counter_t *count);
+void tokenizer(char *str, token_t *tok, size_t *count);
 
-double RPN_solver(token_t *tok, counter_t count);
+int shunting_yard(token_t *tok, size_t *count);
 
-double Do_MATH(char *str);
+double RPN_solver(token_t *tok, size_t count);
+
+mathReturn_t Do_MATH(char *str, double *answer);

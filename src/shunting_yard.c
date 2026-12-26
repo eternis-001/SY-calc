@@ -2,13 +2,17 @@
 #include <ctype.h>
 #include <errno.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
 #define DEBUG 0
 
-int isparenthesis(unsigned char ch) {
+// TODO: ADD POWERS (^) & ADD HEXADECIMAL COVERTORS(i like hex :P )
+// ISSUE: single double unaryies also are kinda broken such as --8
+// TODO: change code to allow for usage of float numbers in the calc.
 
+int isparenthesis(unsigned char ch) {
   if (ch == '(' || ch == ')')
     return 1;
   else
@@ -43,31 +47,23 @@ int op_prec(op_t op) {
   }
 }
 
-void assign_tok(token_t *tok, token_type_t type, char *str, int pos,
-                counter_t *count, char **strend, int sign) {
+void assign_char(token_t *tok, token_type_t type, char *str, size_t pos,
+                 size_t *count) {
 
-  if (type == TOK_OPERAND) {
-
-    tok[count->tok].element = sign * strtol(str + pos, strend, 10);
-    tok[count->tok].type = TOK_OPERAND;
-    ++count->opr;
-
-  } else if (type == TOK_OPERATOR) {
-
-    tok[count->tok].element = str[pos];
-    tok[count->tok].type = TOK_OPERATOR;
-    ++count->oprt;
-  } else if (type == TOK_PAREN) {
-
-    tok[count->tok].element = str[pos];
-    tok[count->tok].type = TOK_PAREN;
-  }
-  ++count->tok;
+  tok[*count].element = str[pos];
+  tok[*count].type = type;
+  ++*count;
 }
 
-// ISSUE: single double unaryies also are kinda broken such as --8
+void assign_num(int sign, token_t *tok, size_t *count, char *str, char **strend,
+                int pos) {
 
-void tokenizer(char *str, token_t *tok, counter_t *count) {
+  tok[*count].element = sign * strtod(str + pos, strend);
+  tok[*count].type = TOK_OPERAND;
+
+  ++*count;
+}
+void tokenizer(char *str, token_t *tok, size_t *count) {
 
   size_t STRlen[2] = {0};
   size_t skipCOUNT = 0;
@@ -85,12 +81,11 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
       break;
 
     if (isparenthesis((unsigned char)str[i])) {
-      assign_tok(tok, TOK_PAREN, str, i, count, &strend, expected_sign);
-    } else if (isoperator((unsigned char)str[i])) {
+      assign_char(tok, TOK_PAREN, str, i, count);
 
-      if (i == 0 || tok[count->tok - 1].type == TOK_OPERATOR ||
-          (tok[count->tok - 1].type == TOK_PAREN &&
-           tok[count->tok - 1].element != ')'))
+    } else if (isoperator((unsigned char)str[i])) {
+      if (i == 0 || tok[*count - 1].type == TOK_OPERATOR ||
+          (tok[*count - 1].type == TOK_PAREN && tok[*count - 1].element != ')'))
         switch (str[i]) {
         case OP_SUB:
           expected_sign = -1;
@@ -102,11 +97,11 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
           break;
         }
       else
-        assign_tok(tok, TOK_OPERATOR, str, i, count, &strend, expected_sign);
+        assign_char(tok, TOK_OPERATOR, str, i, count);
 
     } else if (isdigit((unsigned char)str[i])) {
 
-      assign_tok(tok, TOK_OPERAND, str, i, count, &strend, expected_sign);
+      assign_num(expected_sign, tok, count, str, &strend, i);
 
       expected_sign = 1;
 
@@ -118,14 +113,14 @@ void tokenizer(char *str, token_t *tok, counter_t *count) {
   }
 }
 
-int shunting_yard(token_t *tok, counter_t *count) {
+int shunting_yard(token_t *tok, size_t *count) {
 
   int j = -1;
   int top = -1;
   char op_stack[MAX / 2] = {0};
   static token_t output_queue[MAX / 2] = {0};
 
-  for (size_t i = 0; i < count->tok; ++i) {
+  for (size_t i = 0; i < *count; ++i) {
 
     if (tok[i].type == TOK_OPERAND) {
       output_queue[++j] = tok[i];
@@ -170,14 +165,14 @@ int shunting_yard(token_t *tok, counter_t *count) {
   return j + 1;
 }
 
-double RPN_solver(token_t *tok, counter_t count) {
+double RPN_solver(token_t *tok, size_t count) {
 
   long stack[MAX / 2] = {0};
   size_t top = 0;
 
   long L_variable = 0, R_variable = 0;
 
-  for (size_t i = 0; i < count.tok; ++i) {
+  for (size_t i = 0; i < count; ++i) {
 
     if (tok[i].type == TOK_OPERAND)
       stack[top++] = tok[i].element;
@@ -221,19 +216,21 @@ double RPN_solver(token_t *tok, counter_t count) {
   return stack[0];
 }
 
-double Do_MATH(char *str) {
+mathReturn_t Do_MATH(char *str, double *answer) {
 
-  counter_t count = {0};
+  size_t count = 0;
   token_t tok[MAX / 2] = {0};
 
   tokenizer(str, tok, &count);
 
-  count.tok = shunting_yard(tok, &count);
+  count = shunting_yard(tok, &count);
 
-  if (count.tok == 0) {
-    printf("DO_MATH ERROR : No operators detected\n");
-    return 0; //  TODO: change return to return a ptr to aboves text as  error
+  if (count == 0) {
+    printf("DO_MATH ERROR : No tokens detected\n");
+    return ERROR_notokens;
   }
 
-  return RPN_solver(tok, count);
+  *answer = RPN_solver(tok, count);
+
+  return no_error;
 }
